@@ -72,6 +72,10 @@ aside { display: grid; gap: 14px; min-width: 0; }
 .chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
 .chip[aria-pressed="true"] .rv { color: inherit; opacity: 0.75; }
 .chip:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; }
+.segbtn { border: 0; background: transparent; color: var(--muted); border-radius: 6px; padding: 6px 4px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.segbtn[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); }
+.segbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .views { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .btn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 7px 6px; font: inherit; font-size: 13px; cursor: pointer; }
 .btn:hover, .chip:hover { border-color: var(--accent); }
@@ -103,7 +107,7 @@ aside { display: grid; gap: 14px; min-width: 0; }
 <div class="wrap">
   <header>
     <h1>PK MAX Drive Viewer</h1>
-    <div class="spec">Topdisk UDF909SC · 62.0 × 18.0 × 8.2 mm · print files of 2026-12-02</div>
+    <div class="spec">Topdisk UDF909SC · 62.0 × 18.0 × 8.2 mm · <span id="spec-files">print files of 2026-12-02</span></div>
   </header>
   <div class="main">
     <div class="viewcol">
@@ -117,6 +121,10 @@ aside { display: grid; gap: 14px; min-width: 0; }
     <aside>
       <div class="card">
         <div class="label">Design</div>
+        <div class="seg" role="group" aria-label="Printed faces">
+          <button class="segbtn" type="button" data-faces="8" aria-pressed="true">8 faces</button>
+          <button class="segbtn" type="button" data-faces="14" aria-pressed="false">14 faces</button>
+        </div>
         <div class="designs" id="designs"></div>
       </div>
       <div class="card">
@@ -136,7 +144,7 @@ aside { display: grid; gap: 14px; min-width: 0; }
           <button class="btn" data-view="usba" type="button">USB-A end</button>
           <button class="btn" data-view="usbc" type="button">USB-C end</button>
         </div>
-        <p class="note">USB-A cap at the top (the end the back's ▲ PC/Mac points to), USB-C cap at the bottom, as in the drive's 3D file. These print files print 8 faces: all four sides of the body, and only the front and back of each cap. The caps' sides and rounded ends show the housing colour.</p>
+        <p class="note">USB-A cap at the top (the end the back's ▲ PC/Mac points to), USB-C cap at the bottom, as in the drive's 3D file. <span id="faces-note"></span></p>
       </div>
       <div class="card">
         <div class="label">This design</div>
@@ -151,12 +159,12 @@ aside { display: grid; gap: 14px; min-width: 0; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const DESIGNS = [
-  { key: "mahjong", name: "Mahjong", rev: "Rev L", inks: 6, base: "Cream PMS 9224 C", hex: "#f2e9db" },
-  { key: "gardening", name: "Gardening", rev: "Rev P", inks: 5, base: "Sage PMS 5803 C", hex: "#c3c6a8" },
-  { key: "fishing", name: "Fishing", rev: "Rev V", inks: 8, base: "Cream PMS 9224 C", hex: "#f2e9db" },
-  { key: "cross", name: "Christian Cross", rev: "Rev K", inks: 4, base: "Off-white PMS 9224 C", hex: "#f2e9db" },
-  { key: "flag", name: "American Flag", rev: "Rev L", inks: 3, base: "White", hex: "#ffffff" },
-  { key: "travel", name: "Travel", rev: "Rev K", inks: 4, base: "Soft blue PMS 656 C", hex: "#dde5ed" },
+  { key: "mahjong", name: "Mahjong", rev: "Rev L", rev14: "Rev K", inks: 6, base: "Cream PMS 9224 C", hex: "#f2e9db" },
+  { key: "gardening", name: "Gardening", rev: "Rev P", rev14: "Rev O", inks: 5, base: "Sage PMS 5803 C", hex: "#c3c6a8" },
+  { key: "fishing", name: "Fishing", rev: "Rev V", rev14: "Rev U", inks: 8, base: "Cream PMS 9224 C", hex: "#f2e9db" },
+  { key: "cross", name: "Christian Cross", rev: "Rev K", rev14: "Rev J", inks: 4, base: "Off-white PMS 9224 C", hex: "#f2e9db" },
+  { key: "flag", name: "American Flag", rev: "Rev L", rev14: "Rev K", inks: 3, base: "White", hex: "#ffffff" },
+  { key: "travel", name: "Travel", rev: "Rev K", rev14: "Rev J", inks: 4, base: "Soft blue PMS 656 C", hex: "#dde5ed" },
 ];
 const S = 0.1;                         // scene units per mm
 const stage = document.getElementById("stage"), canvas = document.getElementById("c"), statusEl = document.getElementById("status");
@@ -236,14 +244,25 @@ function buildGeometry(D, lo = -Infinity, hi = Infinity, fanLo = true, fanHi = t
   return g;
 }
 
+// 8 printed faces (2026-12-02, the default) or the 14-face files sent to Topdisk on 2026-11-26 (Gavin, 2026-12-04: "The
+// model viewer site should allow us to switch between the 14-face designs and the 8-face designs"; "8-face should be the
+// default"). The 14-face textures are in faces14/.
+let faces = 8;
+const FACES_NOTE = {
+  8: "These print files print 8 faces: all four sides of the body, and only the front and back of each cap. The caps' sides and rounded ends show the housing colour.",
+  14: "The earlier print files (sent to Topdisk on 2026-11-26) print 14 faces: every side of the body and caps. Only the flat tip of each cap shows the housing colour.",
+};
+const texPath = k => (faces === 14 ? "faces14/" : "") + k + ".png";
+const revOf = d => faces === 14 ? d.rev14 : d.rev;
 function texture(k) {
-  if (!textures[k]) {
-    textures[k] = new Promise((res, rej) => loader.load(k + ".png", t => {
+  const id = faces + ":" + k;
+  if (!textures[id]) {
+    textures[id] = new Promise((res, rej) => loader.load(texPath(k), t => {
       t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
       t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; res(t);
     }, undefined, () => rej(new Error("The " + k + " texture didn't load."))));
   }
-  return textures[k];
+  return textures[id];
 }
 
 const VIEWS = {
@@ -263,20 +282,39 @@ const list = document.getElementById("designs"), facts = document.getElementById
 DESIGNS.forEach((d, i) => {
   const b = document.createElement("button");
   b.className = "chip"; b.type = "button"; b.id = "design-" + d.key; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
-  b.innerHTML = '<span class="sw" style="background-image:url(' + d.key + '.png)"></span><span class="nm">' + d.name + '</span><span class="rv">' + d.rev + '</span>';
+  b.innerHTML = '<span class="sw"></span><span class="nm">' + d.name + '</span><span class="rv"></span>';
   b.addEventListener("click", () => show(d.key));
   list.appendChild(b);
 });
 
+let current = "mahjong";
+function setFacesUI() {
+  DESIGNS.forEach(d => {
+    const b = document.getElementById("design-" + d.key);
+    b.querySelector(".sw").style.backgroundImage = "url(" + texPath(d.key) + ")";
+    b.querySelector(".rv").textContent = revOf(d);
+  });
+  document.querySelectorAll(".segbtn").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.faces) === faces)));
+  document.getElementById("faces-note").textContent = FACES_NOTE[faces];
+  document.getElementById("spec-files").textContent = faces === 14 ? "print files of 2026-11-25 (14 faces)" : "print files of 2026-12-02";
+}
+document.querySelectorAll(".segbtn").forEach(b => b.addEventListener("click", () => {
+  const f = Number(b.dataset.faces); if (f === faces) return;
+  faces = f; setFacesUI(); show(current);
+}));
+setFacesUI();
 async function show(k) {
+  current = k;
   const d = DESIGNS.find(x => x.key === k);
   document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.id === "design-" + k ? "true" : "false"));
-  facts.innerHTML = "<dt>Design</dt><dd>" + d.name + "</dd><dt>Print file</dt><dd>" + d.rev + "</dd><dt>Inks</dt><dd>" + d.inks + " spot + base</dd><dt>Base</dt><dd>" + d.base + "</dd>";
+  facts.innerHTML = "<dt>Design</dt><dd>" + d.name + "</dd><dt>Print file</dt><dd>" + revOf(d) + " · " + faces + " faces</dd><dt>Inks</dt><dd>" + d.inks + " spot + base</dd><dt>Base</dt><dd>" + d.base + "</dd>";
   capInMat.color.set(d.hex); capInMat.color.convertSRGBToLinear();          // the caps are moulded in the base colour
   try { location.replace("#" + k); } catch (e) {}
   try {
     statusEl.textContent = "Loading " + d.name + "…";
-    mat.map = await texture(k); mat.needsUpdate = true; statusEl.textContent = "";
+    const want = faces, t = await texture(k);
+    if (current !== k || faces !== want) return;          // a newer pick arrived while this one loaded
+    mat.map = t; mat.needsUpdate = true; statusEl.textContent = "";
   } catch (e) { statusEl.textContent = e.message + " Reload the page to try again."; }
 }
 
