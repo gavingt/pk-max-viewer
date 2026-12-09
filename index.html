@@ -107,7 +107,7 @@ aside { display: grid; gap: 14px; min-width: 0; }
 <div class="wrap">
   <header>
     <h1>PK MAX Drive Viewer</h1>
-    <div class="spec">Topdisk UDF909SC · 62.0 × 18.0 × 8.2 mm · <span id="spec-files">print files of 2026-12-02, sides left off (6 faces)</span></div>
+    <div class="spec">Topdisk UDF909SC · 62.0 × 18.0 × 8.2 mm · <span id="spec-files">print files of 2026-12-09 (6 faces)</span></div>
   </header>
   <div class="main">
     <div class="viewcol">
@@ -160,12 +160,12 @@ aside { display: grid; gap: 14px; min-width: 0; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const DESIGNS = [
-  { key: "mahjong", name: "Mahjong", rev: "Rev L", rev14: "Rev K", inks: 6, base: "Cream PMS 9224 C", hex: "#f3ecde" },
-  { key: "gardening", name: "Gardening", rev: "Rev P", rev14: "Rev O", inks: 5, base: "Sage PMS 5803 C", hex: "#c7cea7" },
-  { key: "fishing", name: "Fishing", rev: "Rev V", rev14: "Rev U", inks: 8, base: "Cream PMS 9224 C", hex: "#f3ecde" },
-  { key: "cross", name: "Christian Cross", rev: "Rev K", rev14: "Rev J", inks: 4, base: "Off-white PMS 9224 C", hex: "#f3ecde" },
-  { key: "flag", name: "American Flag", rev: "Rev L", rev14: "Rev K", inks: 3, base: "White", hex: "#ffffff" },
-  { key: "travel", name: "Travel", rev: "Rev K", rev14: "Rev J", inks: 4, base: "Soft blue PMS 656 C", hex: "#e1e6ee" },
+  { key: "mahjong", name: "Mahjong", rev: "Rev L", rev6: "Rev M", rev14: "Rev K", inks: 6, base: "Cream PMS 9224 C", hex: "#f3ecde" },
+  { key: "gardening", name: "Gardening", rev: "Rev P", rev6: "Rev Q", rev14: "Rev O", inks: 5, base: "Sage PMS 5803 C", hex: "#c7cea7" },
+  { key: "fishing", name: "Fishing", rev: "Rev V", rev6: "Rev W", rev14: "Rev U", inks: 8, base: "Cream PMS 9224 C", hex: "#f3ecde" },
+  { key: "cross", name: "Christian Cross", rev: "Rev K", rev6: "Rev L", rev14: "Rev J", inks: 4, base: "Off-white PMS 9224 C", hex: "#f3ecde" },
+  { key: "flag", name: "American Flag", rev: "Rev L", rev6: "Rev M", rev14: "Rev K", inks: 3, base: "White", hex: "#ffffff" },
+  { key: "travel", name: "Travel", rev: "Rev K", rev6: "Rev L", rev14: "Rev J", inks: 4, base: "Soft blue PMS 656 C", hex: "#e1e6ee" },
 ];
 const S = 0.1;                         // scene units per mm
 const stage = document.getElementById("stage"), canvas = document.getElementById("c"), statusEl = document.getElementById("status");
@@ -253,12 +253,12 @@ function buildGeometry(D, lo = -Infinity, hi = Infinity, fanLo = true, fanHi = t
 // (PKMAX_FACES=6 in the generators); textures in faces6/.
 let faces = 6;                                // the default since 2026-12-09 (Gavin: "make '6 faces' the default option")
 const FACES_NOTE = {
-  6: "6 faces: the front and back of the body and of each cap only. The body's sides, the caps' sides, and the rounded ends show the housing colour. The art is the 8-face art with the sides left off; there are no 6-face print files yet.",
+  6: "6 faces: the front and back of the body and of each cap only. The body's sides, the caps' sides, and the rounded ends show the housing colour. Print files of 2026-12-09.",
   8: "These print files print 8 faces: all four sides of the body, and only the front and back of each cap. The caps' sides and rounded ends show the housing colour.",
   14: "The earlier print files (sent to Topdisk on 2026-11-26) print 14 faces: every side of the body and caps. Only the flat tip of each cap shows the housing colour.",
 };
 const texPath = k => (faces === 14 ? "faces14/" : faces === 6 ? "faces6/" : "") + k + ".png";
-const revOf = d => faces === 14 ? d.rev14 : d.rev;
+const revOf = d => faces === 14 ? d.rev14 : faces === 6 ? d.rev6 : d.rev;   // 6 faces: the 2026-12-09 print files
 function texture(k) {
   const id = faces + ":" + k;
   if (!textures[id]) {
@@ -301,7 +301,7 @@ function setFacesUI() {
   });
   document.querySelectorAll(".segbtn").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.faces) === faces)));
   document.getElementById("faces-note").textContent = FACES_NOTE[faces];
-  document.getElementById("spec-files").textContent = faces === 14 ? "print files of 2026-11-25 (14 faces)" : faces === 6 ? "print files of 2026-12-02, sides left off (6 faces)" : "print files of 2026-12-02";
+  document.getElementById("spec-files").textContent = faces === 14 ? "print files of 2026-11-25 (14 faces)" : faces === 6 ? "print files of 2026-12-09 (6 faces)" : "print files of 2026-12-02";
 }
 document.querySelectorAll(".segbtn").forEach(b => b.addEventListener("click", () => {
   const f = Number(b.dataset.faces); if (f === faces) return;
