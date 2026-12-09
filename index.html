@@ -107,7 +107,7 @@ aside { display: grid; gap: 14px; min-width: 0; }
 <div class="wrap">
   <header>
     <h1>PK MAX Drive Viewer</h1>
-    <div class="spec">Topdisk UDF909SC · 62.0 × 18.0 × 8.2 mm · <span id="spec-files">print files of 2026-12-02</span></div>
+    <div class="spec">Topdisk UDF909SC · 62.0 × 18.0 × 8.2 mm · <span id="spec-files">print files of 2026-12-02, sides left off (6 faces)</span></div>
   </header>
   <div class="main">
     <div class="viewcol">
@@ -122,8 +122,8 @@ aside { display: grid; gap: 14px; min-width: 0; }
       <div class="card">
         <div class="label">Design</div>
         <div class="seg" role="group" aria-label="Printed faces">
-          <button class="segbtn" type="button" data-faces="6" aria-pressed="false">6 faces</button>
-          <button class="segbtn" type="button" data-faces="8" aria-pressed="true">8 faces</button>
+          <button class="segbtn" type="button" data-faces="6" aria-pressed="true">6 faces</button>
+          <button class="segbtn" type="button" data-faces="8" aria-pressed="false">8 faces</button>
           <button class="segbtn" type="button" data-faces="14" aria-pressed="false">14 faces</button>
         </div>
         <div class="designs" id="designs"></div>
@@ -133,7 +133,7 @@ aside { display: grid; gap: 14px; min-width: 0; }
           <div class="label">View</div>
           <div class="toggles">
             <label class="toggle" for="caps" id="caps-row" hidden><input type="checkbox" id="caps"> Explode</label>
-            <label class="toggle" for="spin"><input type="checkbox" id="spin" checked> Turn slowly</label>
+            <label class="toggle" for="spin"><input type="checkbox" id="spin"> Turn slowly</label>
           </div>
         </div>
         <div class="views">
@@ -160,23 +160,24 @@ aside { display: grid; gap: 14px; min-width: 0; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const DESIGNS = [
-  { key: "mahjong", name: "Mahjong", rev: "Rev L", rev14: "Rev K", inks: 6, base: "Cream PMS 9224 C", hex: "#f2e9db" },
-  { key: "gardening", name: "Gardening", rev: "Rev P", rev14: "Rev O", inks: 5, base: "Sage PMS 5803 C", hex: "#c3c6a8" },
-  { key: "fishing", name: "Fishing", rev: "Rev V", rev14: "Rev U", inks: 8, base: "Cream PMS 9224 C", hex: "#f2e9db" },
-  { key: "cross", name: "Christian Cross", rev: "Rev K", rev14: "Rev J", inks: 4, base: "Off-white PMS 9224 C", hex: "#f2e9db" },
+  { key: "mahjong", name: "Mahjong", rev: "Rev L", rev14: "Rev K", inks: 6, base: "Cream PMS 9224 C", hex: "#f3ecde" },
+  { key: "gardening", name: "Gardening", rev: "Rev P", rev14: "Rev O", inks: 5, base: "Sage PMS 5803 C", hex: "#c7cea7" },
+  { key: "fishing", name: "Fishing", rev: "Rev V", rev14: "Rev U", inks: 8, base: "Cream PMS 9224 C", hex: "#f3ecde" },
+  { key: "cross", name: "Christian Cross", rev: "Rev K", rev14: "Rev J", inks: 4, base: "Off-white PMS 9224 C", hex: "#f3ecde" },
   { key: "flag", name: "American Flag", rev: "Rev L", rev14: "Rev K", inks: 3, base: "White", hex: "#ffffff" },
-  { key: "travel", name: "Travel", rev: "Rev K", rev14: "Rev J", inks: 4, base: "Soft blue PMS 656 C", hex: "#dde5ed" },
+  { key: "travel", name: "Travel", rev: "Rev K", rev14: "Rev J", inks: 4, base: "Soft blue PMS 656 C", hex: "#e1e6ee" },
 ];
 const S = 0.1;                         // scene units per mm
 const stage = document.getElementById("stage"), canvas = document.getElementById("c"), statusEl = document.getElementById("status");
 const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // "Turn slowly" is remembered per viewer (Gavin, 2026-11-24). Only the checkbox itself saves it, so a View button
-// stopping the turn for a moment doesn't. With nothing saved, it starts on unless the viewer asks for reduced motion.
-const SPIN_KEY = "pkmax-viewer-turn-slowly";
+// stopping the turn for a moment doesn't. With nothing saved, it starts off (Gavin, 2026-12-09: "Make 'Turn slowly'
+// disabled by default"); the key is new then, so settings saved under the old on-by-default start over.
+const SPIN_KEY = "pkmax-viewer-turn-slowly-2";
 const spin = document.getElementById("spin");
 let savedSpin = null;
 try { savedSpin = localStorage.getItem(SPIN_KEY); } catch (e) {}
-spin.checked = savedSpin === "on" ? true : savedSpin === "off" ? false : !reduced;
+spin.checked = savedSpin === "on";
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -250,7 +251,7 @@ function buildGeometry(D, lo = -Infinity, hi = Infinity, fanLo = true, fanHi = t
 // default"). The 14-face textures are in faces14/. 6 faces (2026-12-09, Gavin: "Generate the full models for '6 faces'
 // designs. Add these to the Drive Viewer site."): the 8-face art printed on the front and back of each part only
 // (PKMAX_FACES=6 in the generators); textures in faces6/.
-let faces = 8;
+let faces = 6;                                // the default since 2026-12-09 (Gavin: "make '6 faces' the default option")
 const FACES_NOTE = {
   6: "6 faces: the front and back of the body and of each cap only. The body's sides, the caps' sides, and the rounded ends show the housing colour. The art is the 8-face art with the sides left off; there are no 6-face print files yet.",
   8: "These print files print 8 faces: all four sides of the body, and only the front and back of each cap. The caps' sides and rounded ends show the housing colour.",
