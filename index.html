@@ -72,7 +72,7 @@ aside { display: grid; gap: 14px; min-width: 0; }
 .chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
 .chip[aria-pressed="true"] .rv { color: inherit; opacity: 0.75; }
 .chip:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; }
 .segbtn { border: 0; background: transparent; color: var(--muted); border-radius: 6px; padding: 6px 4px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .segbtn[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); }
 .segbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -122,6 +122,7 @@ aside { display: grid; gap: 14px; min-width: 0; }
       <div class="card">
         <div class="label">Design</div>
         <div class="seg" role="group" aria-label="Printed faces">
+          <button class="segbtn" type="button" data-faces="6" aria-pressed="false">6 faces</button>
           <button class="segbtn" type="button" data-faces="8" aria-pressed="true">8 faces</button>
           <button class="segbtn" type="button" data-faces="14" aria-pressed="false">14 faces</button>
         </div>
@@ -246,13 +247,16 @@ function buildGeometry(D, lo = -Infinity, hi = Infinity, fanLo = true, fanHi = t
 
 // 8 printed faces (2026-12-02, the default) or the 14-face files sent to Topdisk on 2026-11-26 (Gavin, 2026-12-04: "The
 // model viewer site should allow us to switch between the 14-face designs and the 8-face designs"; "8-face should be the
-// default"). The 14-face textures are in faces14/.
+// default"). The 14-face textures are in faces14/. 6 faces (2026-12-09, Gavin: "Generate the full models for '6 faces'
+// designs. Add these to the Drive Viewer site."): the 8-face art printed on the front and back of each part only
+// (PKMAX_FACES=6 in the generators); textures in faces6/.
 let faces = 8;
 const FACES_NOTE = {
+  6: "6 faces: the front and back of the body and of each cap only. The body's sides, the caps' sides, and the rounded ends show the housing colour. The art is the 8-face art with the sides left off; there are no 6-face print files yet.",
   8: "These print files print 8 faces: all four sides of the body, and only the front and back of each cap. The caps' sides and rounded ends show the housing colour.",
   14: "The earlier print files (sent to Topdisk on 2026-11-26) print 14 faces: every side of the body and caps. Only the flat tip of each cap shows the housing colour.",
 };
-const texPath = k => (faces === 14 ? "faces14/" : "") + k + ".png";
+const texPath = k => (faces === 14 ? "faces14/" : faces === 6 ? "faces6/" : "") + k + ".png";
 const revOf = d => faces === 14 ? d.rev14 : d.rev;
 function texture(k) {
   const id = faces + ":" + k;
@@ -296,7 +300,7 @@ function setFacesUI() {
   });
   document.querySelectorAll(".segbtn").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.faces) === faces)));
   document.getElementById("faces-note").textContent = FACES_NOTE[faces];
-  document.getElementById("spec-files").textContent = faces === 14 ? "print files of 2026-11-25 (14 faces)" : "print files of 2026-12-02";
+  document.getElementById("spec-files").textContent = faces === 14 ? "print files of 2026-11-25 (14 faces)" : faces === 6 ? "print files of 2026-12-02, sides left off (6 faces)" : "print files of 2026-12-02";
 }
 document.querySelectorAll(".segbtn").forEach(b => b.addEventListener("click", () => {
   const f = Number(b.dataset.faces); if (f === faces) return;
